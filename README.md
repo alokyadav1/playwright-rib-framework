@@ -2,6 +2,8 @@
 
 Use an IDE coding assistant to turn an FSD into reviewed cases, Gherkin, step definitions, page actions and verification methods. Start with AGENTS.md and load only the skills needed for the current stage.
 
+For a first-time walkthrough, see the [framework workflow guide](docs/framework-workflow.md). It explains the repository layout, agent checkpoints, generated files, and how to run or repair a case.
+
 ## Setup
 
 Requires Node.js 24 and npm.
@@ -11,7 +13,7 @@ npm ci
 npx --no-install playwright install chromium
 ```
 
-Copy `.env.example` to `.env` and set BASE_URL to your UAT portal URL. The initial context is TEST_ENV=uat, BANK=demo, LOCALE=en-in. An API URL is optional and is supplied only when a verified API test or browser request wait needs it. The supplied URL placeholders must be replaced before actual portal execution.
+Copy `.env.example` to `.env`. For the supplied Bandhan suites, set `TEST_ENV=uat`, `BANK=bandhan`, and `LOCALE=en-in`. Set `BASE_URL` to the approved portal URL or remove the template placeholder to use the URL configured for that environment and bank. Supply `API_BASE_URL` only when a verified browser request wait needs it.
 
 Store verified data in `src/data/<env>/<bank>/common.json` with optional locale overrides. UI text lives in `src/labels/<bank>/<locale>.json`. Locators live in the owning module JSON. Unknown values remain `__REQUIRED__`, and selected cases needing them remain blocked. Encrypt sensitive values locally with `npm run secret:encrypt`.
 
@@ -19,16 +21,14 @@ Store verified data in `src/data/<env>/<bank>/common.json` with optional locale 
 
 ```bash
 npm run check
-npm run test:unit
-npm run test:list
-npm test
-npm test -- --grep "RIB_ACC_001 -"
+npm run test:list -- --grep "RIB_UNL_001 -" --project=automated --no-deps
+npm test -- --grep "RIB_UNL_001 -" --project=automated --no-deps --workers=1 --retries=0
 npm run report
 ```
 
 The test command generates BDD specs and calls Playwright directly. It accepts ordinary Playwright filters and options. Compare listed case IDs and expected example/project counts with the approved cases. Inspect the report before claiming completion, including skips, failures and missing expected cases. Case IDs belong at the start of scenario and outline titles, followed by ` - `. Tags describe area or suite grouping.
 
-Keep one worker and zero retries until test data isolation is demonstrated. Reconcile an uncertain transfer submission through the approved read-only source before any further submission. All application page adapters require verified selectors and approved FSD behavior.
+Use `--project=automated --no-deps` for unattended runs. The automated project declares `manual-otp` as its teardown project. Run the latter separately with `--project=manual-otp --headed` and an authorized OTP recipient. Keep one worker and zero retries until test data isolation is demonstrated. Reconcile an uncertain transfer submission through the approved read-only source before any further submission. All application page adapters require verified selectors and approved FSD behavior.
 
 ## Authentication
 
@@ -50,11 +50,7 @@ Login, Session, Accounts, Beneficiaries, Transfers and Statements own their resp
 
 ## Bank settings
 
-Keep `src/config/banks/<bank>.json` for the two explicit mutation permissions and future policy values. Ordinary page actions need no profile metadata, module registry or execution manifest. The runtime checks the corresponding switch before beneficiary addition and transfer submission. Additional committing actions must use the same small helper in their owning page.
-
-## Framework smoke
-
-The optional FW_001 scenario uses an in-memory page to check BDD bindings, fixtures and browser assertions. Run `npm run test:framework` to select its @framework tag. It needs no portal login. FRAMEWORK_NEGATIVE_CONTROL=1 makes its assertion fail deliberately. Clear that variable before a normal run. A compatible local browser can be selected through PLAYWRIGHT_CHROMIUM_EXECUTABLE.
+Keep `src/config/banks/<bank>.json` for the two explicit mutation permissions and future policy values. Ordinary page actions need no profile metadata, module registry or execution manifest. Use the runtime mutation guard from the owning page before adding a beneficiary, submitting a transfer, or performing another committing action that requires authorization.
 
 ## Artifacts and reporting
 
