@@ -29,7 +29,7 @@ src/                            everything reusable
   locators/*.json                    one file per page or component
   network/*.apis.json                optional wait registry, created only when needed
   pages/  components/  verifications/  api/  fixtures/  core/
-  reporters/                    execution reporters; ExcelReporter writes the sanitized XLSX workbook
+  reporters/                    ExcelReporter controls the XLSX file; ExcelWorkbook builds its sheets
 tests/                          only what executes
   features/**/*.feature
   steps/*.steps.ts
@@ -38,7 +38,7 @@ tests/                          only what executes
 
 `src/api/` is reserved for optional test-setup clients. `src/network/` is reserved for optional verified browser-request wait registries. The ZIP does not ship a populated registry or a plain API-spec runner. Add these only in an explicitly scoped task with the necessary project configuration.
 
-`core/` contains `runtime.ts` (context, loaders, `Labels` and `BankData` types), `crypto.ts`, `ApiInterceptor.ts`, `tpl.ts`, `data-key.ts` (resolves data groups), `label-key.ts` (`getLabel`, resolves label keys passed from steps). Supporting script methods such as `rupeesToPaise` live in `src/utils/utils.ts`.
+`core/` keeps `runtime.ts` as a compatibility export surface. Context, data, labels, environment settings, mutation permissions and JSON reading have separate owners: `runtime-context.ts`, `bank-data.ts`, `bank-labels.ts`, `environment-config.ts`, `mutation-policy.ts` and `json-file.ts`. Import from the focused module in new code. `crypto.ts`, `ApiInterceptor.ts`, `tpl.ts`, `data-key.ts` and `label-key.ts` provide their named behavior. Supporting methods such as `rupeesToPaise` and the India date helpers live in `src/utils/`.
 
 ## Layers (each talks only to the one below)
 
@@ -63,7 +63,7 @@ feature -> step definitions (thin) -> pages / components / verifications / api c
 | `BASE_URL`, `API_BASE_URL` | from config | optional overrides, mainly CI |
 | `TEST_DATA_ENCRYPTION_KEY` | none | Base64 32-byte key, from `.env` locally or the CI secret store |
 
-The readers in `src/core/runtime.ts` provide the following behavior.
+The focused readers, also exported through `src/core/runtime.ts` for compatibility, provide the following behavior.
 
 - `getRuntimeContext()` resolves normalized context and browser locale.
 - `readBankData({ decrypt: false })` merges common and locale data and returns a copy for the data fixture. `getByKey` decrypts only the selected value. Calling `readBankData()` without this option eagerly decrypts the merged file.
