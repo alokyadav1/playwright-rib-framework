@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
+import { ExpirySelection } from "../components/ExpirySelection.js";
 import { getLabel } from "../core/label-key.js";
-import type { Labels } from "../core/runtime.js";
+import type { Labels } from "../core/bank-labels.js";
 import forgotPasswordLocators from "../locators/forgotPassword.json" with { type: "json" };
+import { currentYearInIndia } from "../utils/india-date.js";
 import { BasePage } from "./BasePage.js";
 
 export class ForgotPasswordPage extends BasePage {
@@ -17,6 +19,7 @@ export class ForgotPasswordPage extends BasePage {
   readonly expiryMonthMessageContainer: Locator;
   readonly expiryYearMessageContainer: Locator;
   readonly expiryOptions: Locator;
+  private readonly expirySelection: ExpirySelection;
 
   constructor(page: Page, labels: Labels) {
     super(page, forgotPasswordLocators);
@@ -35,7 +38,7 @@ export class ForgotPasswordPage extends BasePage {
     const expiryWidgets = this.element("expirySelectWidget");
     const monthWidget = expiryWidgets.filter({ hasText: "MM" });
     const yearWidget = expiryWidgets.filter({
-      hasText: this.currentYearInIndia().toString(),
+      hasText: currentYearInIndia().toString(),
     });
     this.expiryMonthSelect = page
       .getByRole("combobox", {
@@ -48,7 +51,7 @@ export class ForgotPasswordPage extends BasePage {
         name: getLabel(labels, "fpwdExpiryField"),
         exact: true,
       })
-      .filter({ hasText: this.currentYearInIndia().toString() });
+      .filter({ hasText: currentYearInIndia().toString() });
     this.continueButton = page.getByRole("button", {
       name: getLabel(labels, "fpwdContinueButton"),
       exact: true,
@@ -78,6 +81,7 @@ export class ForgotPasswordPage extends BasePage {
       yearWidget,
     );
     this.expiryOptions = page.getByRole("option");
+    this.expirySelection = new ExpirySelection(page, this.expiryMonthSelect, this.expiryYearSelect, this.expiryOptions);
   }
 
   async submit(): Promise<void> {
@@ -98,47 +102,14 @@ export class ForgotPasswordPage extends BasePage {
   }
 
   async selectEarliestAvailableExpiryMonth(): Promise<void> {
-    await this.expiryMonthSelect.click();
-    const currentMonth = this.currentMonthInIndia();
-    const availableMonths = (await this.expiryOptions.allTextContents())
-      .map((label) => ({ label: label.trim(), month: Number(label.trim()) }))
-      .filter(({ month }) => Number.isInteger(month) && month >= currentMonth)
-      .sort((left, right) => left.month - right.month);
-    const selectedMonth = availableMonths[0];
-    if (!selectedMonth) {
-      throw new Error("No non-expired Forgot Password expiry month is available");
-    }
-    await this.page
-      .getByRole("option", {
-        name: selectedMonth.label,
-        exact: true,
-      })
-      .click();
+    await this.expirySelection.selectEarliestAvailableMonth("No non-expired Forgot Password expiry month is available");
   }
 
   async openExpiryYearOptions(): Promise<void> {
-    await this.expiryYearSelect.click();
+    await this.expirySelection.openYearOptions();
   }
 
   async openExpiryMonthOptions(): Promise<void> {
-    await this.expiryMonthSelect.click();
-  }
-
-  private currentYearInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-      }).format(new Date()),
-    );
-  }
-
-  private currentMonthInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        month: "numeric",
-      }).format(new Date()),
-    );
+    await this.expirySelection.openMonthOptions();
   }
 }

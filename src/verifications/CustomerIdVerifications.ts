@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { getLabel } from '../core/label-key.js';
-import type { Labels } from '../core/runtime.js';
+import type { Labels } from '../core/bank-labels.js';
 import { CustomerIdPage } from '../pages/CustomerIdPage.js';
 
 export class CustomerIdVerifications {

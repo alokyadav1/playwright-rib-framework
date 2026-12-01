@@ -1,8 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
+import { ExpirySelection } from "../components/ExpirySelection.js";
 import { OtpEntry } from "../components/OtpEntry.js";
 import { getLabel } from "../core/label-key.js";
-import type { Labels } from "../core/runtime.js";
+import type { Labels } from "../core/bank-labels.js";
 import forgotUserIdLocators from "../locators/forgotUserId.json" with { type: "json" };
+import { currentYearInIndia } from "../utils/india-date.js";
 import { BasePage } from "./BasePage.js";
 
 export type UnassociatedCardProfile = {
@@ -28,6 +30,7 @@ export class ForgotUserIdPage extends BasePage {
   readonly otpInput: Locator;
   readonly otpSubmitButton: Locator;
   readonly resultAlert: Locator;
+  private readonly expirySelection: ExpirySelection;
 
   constructor(page: Page, labels: Labels) {
     super(page, forgotUserIdLocators);
@@ -46,7 +49,7 @@ export class ForgotUserIdPage extends BasePage {
     const expiryWidgets = this.element("expirySelectWidget");
     this.expiryMonthSelect = expiryWidgets.filter({ hasText: "MM" });
     this.expiryYearSelect = expiryWidgets.filter({
-      hasText: this.currentYearInIndia().toString(),
+      hasText: currentYearInIndia().toString(),
     });
     this.continueButton = page.getByRole("button", {
       name: getLabel(labels, "fuidContinueButton"),
@@ -73,6 +76,7 @@ export class ForgotUserIdPage extends BasePage {
       pinWidget,
     );
     this.expiryOptions = page.getByRole("option");
+    this.expirySelection = new ExpirySelection(page, this.expiryMonthSelect, this.expiryYearSelect, this.expiryOptions);
     const otpEntry = new OtpEntry(page, labels);
     this.otpInput = otpEntry.input;
     this.otpSubmitButton = otpEntry.submitButton;
@@ -108,65 +112,22 @@ export class ForgotUserIdPage extends BasePage {
   }
 
   async selectEarliestAvailableExpiryMonth(): Promise<void> {
-    await this.expiryMonthSelect.click();
-    const currentMonth = this.currentMonthInIndia();
-    const availableMonths = (await this.expiryOptions.allTextContents())
-      .map((label) => ({ label: label.trim(), month: Number(label.trim()) }))
-      .filter(({ month }) => Number.isInteger(month) && month >= currentMonth)
-      .sort((left, right) => left.month - right.month);
-    const selectedMonth = availableMonths[0];
-    if (!selectedMonth) {
-      throw new Error("No non-expired expiry month is available");
-    }
-    await this.page
-      .getByRole("option", {
-        name: selectedMonth.label,
-        exact: true,
-      })
-      .click();
+    await this.expirySelection.selectEarliestAvailableMonth("No non-expired expiry month is available");
   }
 
   async openExpiryYearOptions(): Promise<void> {
-    await this.expiryYearSelect.click();
+    await this.expirySelection.openYearOptions();
   }
 
   async openExpiryMonthOptions(): Promise<void> {
-    await this.expiryMonthSelect.click();
+    await this.expirySelection.openMonthOptions();
   }
 
   async selectCurrentExpiryYearFromOpenOptions(): Promise<void> {
-    await this.page
-      .getByRole("option", {
-        name: this.currentYearInIndia().toString(),
-        exact: true,
-      })
-      .click();
+    await this.expirySelection.selectCurrentYear();
   }
 
   async selectEarliestFutureExpiryYearFromOpenOptions(): Promise<void> {
-    await this.page
-      .getByRole("option", {
-        name: (this.currentYearInIndia() + 1).toString(),
-        exact: true,
-      })
-      .click();
-  }
-
-  private currentYearInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-      }).format(new Date()),
-    );
-  }
-
-  private currentMonthInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        month: "numeric",
-      }).format(new Date()),
-    );
+    await this.expirySelection.selectNextYear();
   }
 }

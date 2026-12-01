@@ -1,10 +1,6 @@
 import { test as base, createBdd } from "playwright-bdd";
-import {
-  readBankData,
-  readBankLabels,
-  type Labels,
-  type BankData,
-} from "../core/runtime.js";
+import { readBankData, type BankData } from "../core/bank-data.js";
+import { readBankLabels, type Labels } from "../core/bank-labels.js";
 import { LoginPage } from "../pages/LoginPage.js";
 import { LoginVerifications } from "../verifications/LoginVerifications.js";
 import { UnlockAccessPage } from "../pages/UnlockAccessPage.js";

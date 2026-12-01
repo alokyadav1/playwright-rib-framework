@@ -1,7 +1,8 @@
 import { expect, type Locator } from "@playwright/test";
 import { getLabel } from "../core/label-key.js";
-import type { Labels } from "../core/runtime.js";
+import type { Labels } from "../core/bank-labels.js";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage.js";
+import { currentMonthInIndia, currentYearInIndia } from "../utils/india-date.js";
 
 export class ForgotPasswordVerifications {
   constructor(
@@ -49,7 +50,7 @@ export class ForgotPasswordVerifications {
   }
 
   async showsNoExpiredYearOptions(): Promise<void> {
-    const currentYear = this.currentYearInIndia();
+    const currentYear = currentYearInIndia();
     await expect
       .poll(async () => {
         const years = await this.forgotPassword.expiryOptions.allTextContents();
@@ -59,7 +60,7 @@ export class ForgotPasswordVerifications {
   }
 
   async showsNoExpiredMonthOptions(): Promise<void> {
-    const currentMonth = this.currentMonthInIndia();
+    const currentMonth = currentMonthInIndia();
     await expect
       .poll(async () => {
         const months = await this.forgotPassword.expiryOptions.allTextContents();
@@ -75,24 +76,6 @@ export class ForgotPasswordVerifications {
     const message = getLabel(this.labels, labelKey);
     await expect(container.getByText(message, { exact: true })).toHaveText(
       message,
-    );
-  }
-
-  private currentYearInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-      }).format(new Date()),
-    );
-  }
-
-  private currentMonthInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        month: "numeric",
-      }).format(new Date()),
     );
   }
 }

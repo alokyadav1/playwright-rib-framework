@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { OtpEntry } from '../components/OtpEntry.js';
 import { getLabel } from '../core/label-key.js';
-import type { Labels } from '../core/runtime.js';
+import type { Labels } from '../core/bank-labels.js';
 import customerIdLocators from '../locators/customerId.json' with { type: 'json' };
 import { BasePage } from './BasePage.js';
 

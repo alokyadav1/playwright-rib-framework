@@ -1,7 +1,8 @@
 import { expect, type Locator } from "@playwright/test";
 import { getLabel } from "../core/label-key.js";
-import type { Labels } from "../core/runtime.js";
+import type { Labels } from "../core/bank-labels.js";
 import { ForgotUserIdPage } from "../pages/ForgotUserIdPage.js";
+import { currentMonthInIndia, currentYearInIndia } from "../utils/india-date.js";
 
 export class ForgotUserIdVerifications {
   constructor(
@@ -70,7 +71,7 @@ export class ForgotUserIdVerifications {
   }
 
   async showsNoExpiredYearOptions(): Promise<void> {
-    const currentYear = this.currentYearInIndia();
+    const currentYear = currentYearInIndia();
     await expect
       .poll(async () => {
         const years = await this.forgotUserId.expiryOptions.allTextContents();
@@ -80,7 +81,7 @@ export class ForgotUserIdVerifications {
   }
 
   async showsNoExpiredMonthOptions(): Promise<void> {
-    const currentMonth = this.currentMonthInIndia();
+    const currentMonth = currentMonthInIndia();
     await expect
       .poll(async () => {
         const months = await this.forgotUserId.expiryOptions.allTextContents();
@@ -90,7 +91,7 @@ export class ForgotUserIdVerifications {
   }
 
   async showsCurrentAndNextTenExpiryYears(): Promise<void> {
-    const currentYear = this.currentYearInIndia();
+    const currentYear = currentYearInIndia();
     const expectedYears = Array.from(
       { length: 11 },
       (_, offset) => currentYear + offset,
@@ -101,7 +102,7 @@ export class ForgotUserIdVerifications {
   }
 
   async showsCurrentAndRemainingExpiryMonths(): Promise<void> {
-    const currentMonth = this.currentMonthInIndia();
+    const currentMonth = currentMonthInIndia();
     const expectedMonths = Array.from(
       { length: 13 - currentMonth },
       (_, offset) => currentMonth + offset,
@@ -132,23 +133,5 @@ export class ForgotUserIdVerifications {
     return (await this.forgotUserId.expiryOptions.allTextContents())
       .map((option) => Number(option.trim()))
       .filter((option) => Number.isInteger(option));
-  }
-
-  private currentYearInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-      }).format(new Date()),
-    );
-  }
-
-  private currentMonthInIndia(): number {
-    return Number(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Kolkata",
-        month: "numeric",
-      }).format(new Date()),
-    );
   }
 }

@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { getLabel } from "../core/label-key.js";
-import type { Labels } from "../core/runtime.js";
+import type { Labels } from "../core/bank-labels.js";
 import otpEntryLocators from "../locators/otpEntry.json" with { type: "json" };
 
 export class OtpEntry {

@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { OtpEntry } from '../components/OtpEntry.js';
 import loginLocators from '../locators/login.json' with { type: 'json' };
 import { getLabel } from '../core/label-key.js';
-import type { Labels } from '../core/runtime.js';
+import type { Labels } from '../core/bank-labels.js';
 import { BasePage } from './BasePage.js';
 
 export class LoginPage extends BasePage {

@@ -30,9 +30,9 @@ export default defineConfig({
     storageState: process.env.AUTH_STATE || undefined,
     timezoneId: "Asia/Kolkata",
     locale: browserLocale, // same LOCALE value that picks the label file
-    trace: "on-first-retry",
-    screenshot: "off",
-    video: "on-first-retry",
+    trace: "retain-on-first-failure",
+    screenshot: "only-on-failure",
+    video: "retain-on-first-failure",
     permissions: ["geolocation"],
   },
   projects: [
