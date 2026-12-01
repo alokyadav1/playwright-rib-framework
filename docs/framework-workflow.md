@@ -125,10 +125,11 @@ Requirements, test-case designs, and implementation changes are reviewable sourc
 | `.features-gen/` | `bddgen` compiles Gherkin into Playwright specs. Re-run generation after source changes and edit the `.feature` or binding source when a generated test needs correction. |
 | `test-results/` | Playwright writes per-run diagnostics such as failure context and enabled media. A later run can replace these files, so retain sanitized findings in the run record. |
 | `playwright-report/` | Playwright writes the HTML report. `npm run report` opens it for inspecting steps and outcomes. |
+| `test-results/reports/playwright-results.xlsx` | The custom Playwright reporter writes a developer-focused workbook on every run. It contains Summary and Environment plus one sheet named from each discovered `.feature` file, with one final result per logical test. Scenario Outline examples appear as separate rows under the same scenario with `Example #n` in the Example column. Open this file directly in Excel or another XLSX-compatible application. |
 | `.playwright-cli/`, `.playwright-cli/heal/` | Local browser scratch output and fresh snapshots for locator comparisons. Keep the original discovery snapshot when healing a locator. |
 | `auth/`, `.env`, `downloads/`, `node_modules/` | Owner-provisioned session state and runtime settings, local downloads when produced, and dependencies installed by `npm ci`. These are ignored by Git. |
 
-Keep raw snapshots, authentication state, network responses, reports, and downloads local. Sanitize retained and shared evidence according to the bank's rules. With the current zero-retry configuration, retry-triggered trace and video capture do not run. Screenshots are off by default.
+Keep raw snapshots, authentication state, network responses, reports, and downloads local. Sanitize retained and shared evidence according to the bank's rules. The Excel reporter omits errors, attempt history, step details, attachment bodies, stdout, stderr, traces, screenshots and request payloads, and protects text cells against formula injection. Treat the workbook as sensitive despite these controls and do not publish it automatically. With the current zero-retry configuration, retry-triggered trace and video capture do not run. Screenshots are off by default.
 
 ## 5. Understand and run a test
 
@@ -150,6 +151,8 @@ npm run test:list -- --grep "RIB_UNL_001 -" --project=automated --no-deps
 npm test -- --grep "RIB_UNL_001 -" --project=automated --no-deps --workers=1 --retries=0
 npm run report
 ```
+
+The test run produces two complementary reports. Use `npm run report` for full interactive diagnostics. Open `test-results/reports/playwright-results.xlsx` directly for a portable developer summary containing only final results grouped by feature filename. Feature sheet names are made Excel-safe and unique. Feature sheets omit project and source paths; dates and durations are human-readable. The workbook records the approved case ID only when the scenario or outline title begins with the framework's `<CASE_ID> - ` convention; titles without that prefix retain a blank Case ID rather than an inferred value.
 
 The `automated` project excludes `@manual-otp` and declares `manual-otp` as its teardown project. Use `--project=automated --no-deps` for unattended execution. The config allows two workers globally and pins the manual project to one worker. Use `--workers=1` for banking verification until the selected data is proven isolated. The config defaults to zero retries.
 

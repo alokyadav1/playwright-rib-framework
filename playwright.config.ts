@@ -19,7 +19,12 @@ export default defineConfig({
   retries: 0,
   workers: 2,
   timeout: 60_000,
-  reporter: [["html", { open: "never" }]],
+  reporter: [
+    ["html", { open: "never" }],
+    ["./src/reporters/ExcelReporter.ts", {
+      outputFile: "test-results/reports/playwright-results.xlsx",
+    }],
+  ],
   use: {
     baseURL,
     storageState: process.env.AUTH_STATE || undefined,
@@ -34,7 +39,7 @@ export default defineConfig({
     {
       name: "automated",
       grepInvert: /@manual-otp/,
-      teardown: "manual-otp",
+      // teardown: "manual-otp",
       use: { ...devices["Desktop Chrome"] },
     },
     {

@@ -29,6 +29,7 @@ src/                            everything reusable
   locators/*.json                    one file per page or component
   network/*.apis.json                optional wait registry, created only when needed
   pages/  components/  verifications/  api/  fixtures/  core/
+  reporters/                    execution reporters; ExcelReporter writes the sanitized XLSX workbook
 tests/                          only what executes
   features/**/*.feature
   steps/*.steps.ts
@@ -101,7 +102,7 @@ Use only guaranteed browser-observable requests. Three explicit steps inside a p
 | Generate and run selected cases | `npm test -- --grep "<case ID> -"` |
 | Typecheck, lint and secrets check | `npm run check` |
 | Framework smoke | `npm run test:framework` |
-| Report | `npm run report` |
+| Open HTML report | `npm run report` |
 
 Inventory is a navigation aid. BDD generation validates bindings. Use the native test listing to compare selected case IDs and example/project counts with approved cases. Inspect execution results for skips and failures. The outcome-to-assertion map establishes which requirements each assertion proves.
 
@@ -110,6 +111,8 @@ The runner defaults to one worker, zero retries and `forbidOnly`. Demonstrate ap
 Protected-page discovery uses owner-provisioned `auth/<env>/<bank>/<locale>/<role>.json`. There is no automatic login-state setup project. Check that the required file exists and the session is usable. Confirm authorized identity in the browser without inspecting token values and ask the owner to refresh expired state. Set `AUTH_STATE` to load saved state through the native Playwright storageState option. Leave it unset for login and fresh-session cases.
 
 Approved requirements and cases are tracked deliberately. `auth/`, raw `.playwright-cli/` output, `docs/snapshots/`, `docs/agent-runs/`, generated specs and reports are ignored local state. Keep these paths sanitized and never publish raw evidence automatically. Curated artifacts can be handed over through an explicitly approved review channel.
+
+Each Playwright run keeps the full HTML reporter and also writes the developer-focused `test-results/reports/playwright-results.xlsx`. The workbook contains Summary and Environment plus one Excel-safe sheet named from each discovered `.feature` file, with one final result per logical test. Feature rows contain Case ID, Scenario, optional `Example #n` for Scenario Outline rows, Result and human-readable Duration; project and source paths are omitted. Summary uses a human-readable start date and duration and omits run status. It derives a case ID only from the required `<CASE_ID> - ` title prefix, blocks spreadsheet-formula prefixes, and excludes errors, attempt history, step details, raw attachments, stdout, stderr, traces, screenshots and payloads. Keep the workbook local and apply the bank's evidence handling and retention rules.
 
 The generated BDD output directory (default `.features-gen`) is gitignored. Never edit it.
 
