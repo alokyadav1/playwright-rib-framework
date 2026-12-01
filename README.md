@@ -30,7 +30,7 @@ The test command generates BDD specs and calls Playwright directly. It accepts o
 
 Every Playwright run writes both the interactive HTML report in `playwright-report/` and the developer-focused Excel workbook at `test-results/reports/playwright-results.xlsx`. `npm run report` opens the HTML report; open the `.xlsx` file directly for the Summary and Environment worksheets plus one sheet named from each discovered `.feature` file. Each feature sheet contains the case ID, scenario, optional outline example, final result, and human-readable duration. Summary dates and durations are also formatted for people.
 
-Use `--project=automated --no-deps` for unattended runs. The automated project declares `manual-otp` as its teardown project. Run the latter separately with `--project=manual-otp --headed` and an authorized OTP recipient. Keep one worker and zero retries until test data isolation is demonstrated. Reconcile an uncertain transfer submission through the approved read-only source before any further submission. All application page adapters require verified selectors and approved FSD behavior.
+Use `--project=automated --no-deps` for unattended runs. The `manual-otp` project is separate; run it with `--project=manual-otp --headed` and an authorized OTP recipient. Keep one worker and zero retries until test data isolation is demonstrated. Reconcile an uncertain transfer submission through the approved read-only source before any further submission. All application page adapters require verified selectors and approved FSD behavior.
 
 ## Authentication
 

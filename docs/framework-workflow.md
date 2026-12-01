@@ -78,21 +78,59 @@ Start with the planner and open the instructions for the current stage. The tabl
 
 ## 3. Follow the agent workflow
 
-| Stage | What happens | Handoff |
-| --- | --- | --- |
-| 0. Intake | Identify the source and revision, task mode, scope, branch, and target context. For implementation, create or resume the local run record. | `STATE.md` records the selected scope and starting stage. |
-| 1. Requirements | Read the source and assign stable IDs to individual behaviors. Record source references, testability, and open items. Compliance cases additionally require an applicable control source and approved interpretation. | Requirements register. |
-| 2. Test design | Derive positive, negative, and boundary cases as supported by the source. Specify preconditions, data paths, steps, and each expected result. | Test-case document and traceability matrix. |
-| CP1. Approve cases | The reviewer confirms the selected IDs and expected outcomes for the source revision or requests amendments. | Approval opens implementation for that scope. Design-only work ends with the design and traceability deliverables. |
-| 3. Prepare data and labels | Inventory existing keys. Add missing keys using approved values and record unavailable inputs. Use `NEEDS INPUT` in documents and `__REQUIRED__` in JSON for pending values. | Context data, labels, and `data-requests.md`. |
-| CP2. Resolve implementation inputs | Confirm the values used by selected cases, required localized labels, verified locators, and any required auth state. Ask for missing inputs together and continue independent approved cases. | Only cases with unresolved prerequisites are blocked. |
-| 4. Map scenarios and bindings | Search the suite and `bddgen export` for reusable steps. Write one scenario or outline per approved test case. Map each expected outcome to a `Then`, binding, and verification. | Feature files, binding plan, and `step-map.md`. |
-| 5. Implement and wire | Add missing code in its owning module. Use a named browser session for locator evidence and verify uniqueness, visibility, and scope. Wire the step through its fixtures and run static checks. | Working bindings and supporting files, with locator evidence where used. |
-| 6. Verify | List the selected tests with the native runner, check case IDs and example/project counts, execute them, and inspect the report. | Per-case result and evidence. |
-| 7. Resolve failures | Reproduce and classify failures. Repair within the responsible layer or escalate with evidence and the affected case IDs. | Failure record and any applicable healing or product defect record. |
-| 8. Report | Check requirement-to-result traceability and update state. Report coverage, verified/failed/blocked cases, context, commands, and any remaining inputs. | Reviewable changes and suggested commit messages. |
+The starting document is a **functional specification document (FSD)** or product requirements document (PRD) supplied by a person under [`docs/fsd/`](fsd/). It defines the expected banking behavior. The agent does not decide what the site should do.
 
-Choose the entry point that matches the task. A **new specification** starts with intake and design. **Previously approved cases** enter at preparation after confirming their revision and scope. A **resumed task** starts at the saved stage after validating the source revision, context, and open items. An **existing failure** starts at verification with its approved expectations. If the FSD changes, preserve existing IDs, record removed requirements and cases as deprecated in design records, and update the affected coverage. A changed expectation returns to CP1. A changed runtime context returns to CP2.
+Step 1 exists because an FSD paragraph can contain several separate outcomes. The agent records each checkable outcome with an ID and a reference back to the FSD, so reviewers can see its source and whether it is in scope. This requirements register is an index of the FSD, not a new source of requirements. Step 2 turns selected requirements into **test cases**: written plans with starting conditions, actions, and expected results. Only after a person approves those cases does implementation begin.
+
+```mermaid
+flowchart TD
+    FSD["Input: supplied FSD or PRD in docs/fsd/"] --> I["0. Intake: confirm the source, version, and scope"]
+    I --> R["1. Extract requirements with FSD references"]
+    R --> C["2. Design test cases and map them to requirements"]
+    C --> A{"CP1: Does a person approve the cases?"}
+    A -->|Changes requested| C
+    A -->|Approved| D["3. Prepare approved data keys and UI labels"]
+    D --> B{"CP2: Are inputs ready for each selected case?"}
+    B -->|Missing inputs| W["Record what is missing; hold affected cases"]
+    W --> B
+    B -->|Ready cases| S["4. Write feature scenarios and map their steps"]
+    S --> M["5. Implement missing steps, page actions, and checks"]
+    M --> V["6. List, run, and inspect selected tests"]
+    V --> Q{"Does a result need investigation?"}
+    Q -->|Yes| X["7. Diagnose, repair, or report the failure"]
+    X -->|Repaired| V
+    X -->|Unresolved| O["8. Report coverage, results, and blockers"]
+    Q -->|No| O
+```
+
+**CP1** is the human review of case IDs and expected outcomes. **CP2** checks whether the selected cases have their data, expected wording, verified page locations, and any required login session. A missing input holds only the affected cases. A design-only request ends after the cases and their requirement links are prepared for review.
+
+| Stage | What actually happens in this framework | Output |
+| --- | --- | --- |
+| 0. Intake | Identify the supplied FSD or PRD, its version, the requested scope, the working branch, and the bank/test environment. Open or resume a local run record when implementing cases. | `docs/agent-runs/<slug>/STATE.md` for implementation work |
+| 1. Requirements | Read the FSD. Split statements containing multiple outcomes into individually traceable requirements; record each source section, type, and whether it can be tested. Mark unknowns rather than inventing them. A compliance case also needs its applicable control and approved interpretation. | `docs/requirements/<slug>.requirements.md` |
+| 2. Test cases | Use the selected requirements to plan checks with preconditions, needed data, user actions, and each expected result. Record requirements that are outside scope or cannot yet be covered. | `docs/test-cases/<slug>.test-cases.md` and `<slug>.traceability.md` |
+| CP1. Human review | A person approves the exact case IDs and expected outcomes for this FSD version, or requests changes. Coding waits for that approval. | Approved case designs, or amendments to step 2 |
+| 3. Data and labels | Search existing data and on-screen text keys. Add only the keys needed by approved cases, using supplied values; record missing values without guessing. | `src/data/`, `src/labels/`, and `data-requests.md` |
+| CP2. Input readiness | Confirm each selected case has its required data, labels, usable login state if needed, and verified page locations. Inspect the page to resolve missing locations; ask the owners for other missing inputs together. Continue with ready cases. | Ready and blocked cases recorded in `STATE.md` or `data-requests.md` |
+| 4. Scenarios and step map | Write one readable scenario or outline per approved case in a `.feature` file. Reuse existing step wording and map every expected outcome to a check; identify any missing code. | `tests/features/` and `step-map.md` |
+| 5. Implementation | Add any missing step definitions, page actions, verification methods, locators, and fixture connections in their owning modules, using verified page locations. Generate BDD tests and run code checks. | `tests/steps/`, relevant `src/` files, and locator evidence |
+| 6. Verification | List the selected IDs and their example/project counts, then run those cases with the same settings. Inspect the execution results and HTML/Excel reports. Listing alone does not prove a case passed. | Per-case results from `npm run test:list`, `npm test`, and the reports |
+| 7. Failure handling | Reproduce and classify a failure. Repair test code or a changed locator when evidence supports it, then rerun. Record an application defect without changing the approved expected result. | Failure, healing, or defect records under `docs/agent-runs/<slug>/` |
+| 8. Final report | Connect each requirement to its case, scenario, and actual run result. State which cases are verified, failed, or blocked, plus remaining inputs and suggested commits. | Updated `STATE.md` and a reviewable summary |
+
+For a concrete example, the [Login FSD](fsd/Bandhan_Bank_Login_FSD.md) states the terms-acceptance rule as `FR-LOG-005`. The [requirements register](requirements/bandhan-login.requirements.md) separates its outcomes, including `FR-LOG-005.1`. That outcome is covered by approved case `RIB_LOG_002` in the [test cases](test-cases/bandhan-login.test-cases.md) and [traceability record](test-cases/bandhan-login.traceability.md). In its [feature scenario](../tests/features/login/Login.feature), the [step definitions](../tests/steps/login.steps.ts) call [LoginPage](../src/pages/LoginPage.ts) to submit the form and [LoginVerifications](../src/verifications/LoginVerifications.ts) to check the error. The test run then records its result in the Playwright reports.
+
+### Choose the right starting point
+
+| Your situation | Start here |
+| --- | --- |
+| You have a new specification. | Start at step 0. Plan the cases and get them reviewed at CP1 before building tests. |
+| The cases were already approved. | Confirm their version and scope, then start at step 3 to prepare the inputs. |
+| Work stopped partway through. | Check the source version, test environment, and open questions, then continue from the stage saved in `STATE.md`. |
+| An existing test failed. | Start at step 6 with its approved expected result, then investigate at step 7. |
+
+If the specification changes, revisit the affected requirements, keep existing IDs, and mark removed items as deprecated in the design records. A changed expected result returns to CP1; a changed test environment returns to CP2.
 
 ## 4. Read the files generated during a run
 
@@ -154,7 +192,7 @@ npm run report
 
 The test run produces two complementary reports. Use `npm run report` for full interactive diagnostics. Open `test-results/reports/playwright-results.xlsx` directly for a portable developer summary containing only final results grouped by feature filename. Feature sheet names are made Excel-safe and unique. Feature sheets omit project and source paths; dates and durations are human-readable. The workbook records the approved case ID only when the scenario or outline title begins with the framework's `<CASE_ID> - ` convention; titles without that prefix retain a blank Case ID rather than an inferred value.
 
-The `automated` project excludes `@manual-otp` and declares `manual-otp` as its teardown project. Use `--project=automated --no-deps` for unattended execution. The config allows two workers globally and pins the manual project to one worker. Use `--workers=1` for banking verification until the selected data is proven isolated. The config defaults to zero retries.
+The `automated` project excludes `@manual-otp` cases; the separate `manual-otp` project selects them. There is no active teardown dependency between these projects. Use `--project=automated --no-deps` for unattended execution. The config allows two workers globally and pins the manual project to one worker. Use `--workers=1` for banking verification until the selected data is proven isolated. The config defaults to zero retries.
 
 To verify a manual OTP case, list it in the manual project first. Run it headed and have the authorized recipient enter the received code directly when the browser reaches the OTP screen. The shared step waits for six characters and the following step submits the OTP. Automated incorrect-OTP cases generate a six-digit sample at runtime.
 
