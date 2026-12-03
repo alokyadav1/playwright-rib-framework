@@ -20,7 +20,7 @@ export default defineConfig({
   retries: 0,
   workers: isCi ? 1 : 2,
   timeout: 60_000,
-  reporter: isCi ? [["./src/reporters/CiReporter.ts"]] : [
+  reporter: isCi ? [["list"]] : [
     ["html", { open: "never" }],
     ["./src/reporters/ExcelReporter.ts", {
       outputFile: "test-results/reports/playwright-results.xlsx",

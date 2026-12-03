@@ -19,7 +19,7 @@ Manual OTP cases are excluded by the existing automated project. Run them locall
 
 ## Results
 
-CI uses fresh browser contexts and disables screenshots, traces and video. The small CI reporter writes case IDs and statuses to logs and the GitHub job summary while suppressing test output and assertion details that could contain decrypted values. Failed, skipped or expected-failing tests do not count as verified. No raw reports are uploaded; reproduce failures locally for detailed diagnostics. Local HTML/Excel reporting is unchanged.
+CI uses Playwright's built-in list reporter, which prints test results and failure details in the Actions log. Playwright's standard exit status determines the job result; skipped and expected-failing tests follow its normal behavior. There is no custom job summary. Assertion details and test output can include input values, so handle the logs according to the bank's evidence policy. CI uses fresh browser contexts, disables screenshots, traces and video, and uploads no raw reports. Local HTML/Excel reporting is unchanged.
 
 ## Local checks
 
