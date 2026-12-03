@@ -5,6 +5,7 @@ import { getRuntimeContext, readEnvConfig } from "./src/core/runtime.js";
 
 const { browserLocale } = getRuntimeContext();
 const { baseURL } = readEnvConfig();
+const isCi = process.env.CI === 'true';
 
 const testDir = defineBddConfig({
   features: "tests/features/**/*.feature",
@@ -17,9 +18,9 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   retries: 0,
-  workers: 2,
+  workers: isCi ? 1 : 2,
   timeout: 60_000,
-  reporter: [
+  reporter: isCi ? [["./src/reporters/CiReporter.ts"]] : [
     ["html", { open: "never" }],
     ["./src/reporters/ExcelReporter.ts", {
       outputFile: "test-results/reports/playwright-results.xlsx",
@@ -27,12 +28,12 @@ export default defineConfig({
   ],
   use: {
     baseURL,
-    storageState: process.env.AUTH_STATE || undefined,
+    storageState: isCi ? undefined : process.env.AUTH_STATE || undefined,
     timezoneId: "Asia/Kolkata",
     locale: browserLocale, // same LOCALE value that picks the label file
-    trace: "retain-on-first-failure",
-    screenshot: "only-on-failure",
-    video: "retain-on-first-failure",
+    trace: isCi ? "off" : "retain-on-first-failure",
+    screenshot: isCi ? "off" : "only-on-failure",
+    video: isCi ? "off" : "retain-on-first-failure",
     permissions: ["geolocation"],
   },
   projects: [

@@ -4,6 +4,8 @@ Use an IDE coding assistant to turn an FSD into reviewed cases, Gherkin, step de
 
 For a first-time walkthrough, see the [framework workflow guide](docs/framework-workflow.md). It explains the repository layout, agent checkpoints, generated files, and how to run or repair a case.
 
+GitHub Actions runs automatic framework checks and supports manually selected UAT cases. See [GitHub Actions setup](docs/github-actions.md) for variables, secrets, execution and result handling.
+
 ## Setup
 
 Requires Node.js 24 and npm.
@@ -28,7 +30,7 @@ npm run report
 
 The test command generates BDD specs and calls Playwright directly. It accepts ordinary Playwright filters and options. Compare listed case IDs and expected example/project counts with the approved cases. Inspect the report before claiming completion, including skips, failures and missing expected cases. Case IDs belong at the start of scenario and outline titles, followed by ` - `. Tags describe area or suite grouping.
 
-Every Playwright run writes both the interactive HTML report in `playwright-report/` and the developer-focused Excel workbook at `test-results/reports/playwright-results.xlsx`. `npm run report` opens the HTML report; open the `.xlsx` file directly for the Summary and Environment worksheets plus one sheet named from each discovered `.feature` file. Each feature sheet contains the case ID, scenario, optional outline example, final result, and human-readable duration. Summary dates and durations are also formatted for people.
+Local Playwright runs write both the interactive HTML report in `playwright-report/` and the developer-focused Excel workbook at `test-results/reports/playwright-results.xlsx`. `npm run report` opens the HTML report; open the `.xlsx` file directly for the Summary and Environment worksheets plus one sheet named from each discovered `.feature` file. Each feature sheet contains the case ID, scenario, optional outline example, final result, and human-readable duration. Summary dates and durations are also formatted for people. With `CI=true`, a dedicated reporter publishes sanitized case results to the GitHub job summary instead.
 
 Use `--project=automated --no-deps` for unattended runs. The `manual-otp` project is separate; run it with `--project=manual-otp --headed` and an authorized OTP recipient. Keep one worker and zero retries until test data isolation is demonstrated. Reconcile an uncertain transfer submission through the approved read-only source before any further submission. All application page adapters require verified selectors and approved FSD behavior.
 
@@ -57,4 +59,4 @@ Keep `src/config/banks/<bank>.json` for the two explicit mutation permissions an
 
 ## Artifacts and reporting
 
-Trace, screenshots and video default to off. Raw reports, including the HTML report and Excel workbook, auth state and downloads may contain sensitive data. Keep them in ignored local paths and follow the bank's approved handling and retention rules. The Excel reporter contains final-result metadata only and excludes errors, raw attachments, stdout, stderr, traces, screenshots and request payloads; this does not make the workbook safe to publish automatically. Record selected IDs, context, commands, missing inputs and sanitized results in STATE.md. Report verified, failed and blocked cases separately. A passing UI suite proves its asserted outcomes and does not certify regulatory compliance.
+CI disables trace, screenshot and video capture and uploads no raw artifacts. Existing local settings retain failure artifacts; use capture only with the bank's approval. Raw reports, including the HTML report and Excel workbook, auth state and downloads may contain sensitive data. Keep them in ignored local paths and follow the bank's approved handling and retention rules. The Excel reporter contains final-result metadata only and excludes errors, raw attachments, stdout, stderr, traces, screenshots and request payloads; this does not make the workbook safe to publish automatically. Record selected IDs, context, commands, missing inputs and sanitized results in STATE.md. Report verified, failed and blocked cases separately. A passing UI suite proves its asserted outcomes and does not certify regulatory compliance.

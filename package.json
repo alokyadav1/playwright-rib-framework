@@ -13,6 +13,7 @@
     "secret:encrypt": "node --import tsx scripts/secrets.ts encrypt",
     "secret:decrypt": "node --import tsx scripts/secrets.ts decrypt",
     "secret:check": "node --import tsx scripts/secrets.ts check",
+    "secret:scan": "node --import tsx scripts/secrets.ts scan",
     "agent:inventory": "node --import tsx scripts/agent/inventory.ts",
     "test:list": "bddgen && playwright test --list"
   },
