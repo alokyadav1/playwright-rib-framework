@@ -1,0 +1,60 @@
+name: UAT tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Playwright filter for approved cases, for example RIB_LOG_(002|006) -'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# All branches share the same UAT accounts. Do not cancel an active bank run.
+concurrency:
+  group: uat-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  uat:
+    name: Selected UAT cases
+    # Only reviewed code on the default branch may consume UAT credentials.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    environment: uat
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+      TEST_ENV: uat
+      BANK: ${{ vars.BANK || 'bandhan' }}
+      LOCALE: ${{ vars.LOCALE || 'en-in' }}
+      BASE_URL: ${{ vars.BASE_URL }}
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      TEST_GREP: ${{ inputs.grep }}
+      DOTENV_CONFIG_PATH: /dev/null
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check required inputs
+        run: |
+          : "${BASE_URL:?Set the uat environment BASE_URL variable}"
+          : "${TEST_GREP:?Enter a Playwright test filter}"
+      - name: Check framework and encrypted fixtures
+        env:
+          TEST_DATA_ENCRYPTION_KEY: ${{ secrets.TEST_DATA_ENCRYPTION_KEY }}
+        run: npm run check
+      - name: List selected cases
+        run: npm run test:list -- --project=automated --no-deps --grep "$TEST_GREP" --reporter=list
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run selected cases
+        env:
+          TEST_DATA_ENCRYPTION_KEY: ${{ secrets.TEST_DATA_ENCRYPTION_KEY }}
+        run: npm test -- --project=automated --no-deps --grep "$TEST_GREP" --workers=1 --retries=0

@@ -1,0 +1,5 @@
+{
+  "errorModalImg": "[role=\"alert\"] .success-tick-img",
+  "accountCardContainer": ".account-card",
+  "unlockAccessNavigation": ".unlockdiv .rightseconddiv"
+}

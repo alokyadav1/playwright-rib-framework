@@ -25,6 +25,21 @@ function getKey(): Buffer {
 export const isEncrypted = (value: unknown): value is string =>
   typeof value === 'string' && value.startsWith(PREFIX);
 
+/** Validate the envelope only; authentication still requires decrypt(). */
+export function validateEncryptedFormat(value: string): void {
+  encryptedPayload(value);
+}
+
+function encryptedPayload(value: string): Buffer {
+  if (!isEncrypted(value)) throw new Error('Expected an enc:v1 encrypted string');
+  const encoded = value.slice(PREFIX.length);
+  const payload = Buffer.from(encoded, 'base64');
+  if (payload.toString('base64') !== encoded || payload.length < IV_LENGTH + TAG_LENGTH) {
+    throw new Error('Invalid encrypted payload format');
+  }
+  return payload;
+}
+
 export function encrypt(value: string): string {
   if (typeof value !== 'string') {
     throw new TypeError('encrypt expects a string');
@@ -50,12 +65,7 @@ export function decrypt(value: string): string {
   const key = getKey();
 
   try {
-    const encoded = value.slice(PREFIX.length);
-    const payload = Buffer.from(encoded, 'base64');
-
-    if (payload.toString('base64') !== encoded || payload.length < IV_LENGTH + TAG_LENGTH) {
-      throw new Error('Invalid payload');
-    }
+    const payload = encryptedPayload(value);
 
     const iv = payload.subarray(0, IV_LENGTH);
     const tag = payload.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);

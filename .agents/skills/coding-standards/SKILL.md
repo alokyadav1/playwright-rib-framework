@@ -1,63 +1,26 @@
 ---
 name: coding-standards
-description: Code, naming, formatting and review standards for TypeScript, JSON and Gherkin in this repository. Use whenever writing or editing any code, locator, label or data JSON, or feature file, and as a final self-review before declaring any task done.
+description: Keep framework code, JSON and Gherkin changes maintainable when implementing approved test cases. Use with the owning workflow skill to review SOLID responsibilities, dependencies, reuse and compatibility before adding or changing implementation.
 ---
 
-# Coding standards
+# Coding standards and SOLID review
 
-Each rule has a reason so you can apply it to cases not listed here.
+Apply this skill when stage 5 adds or changes implementation, and when reviewing existing implementation. `planner-workflow` owns scope and checkpoints; `gherkin-bdd` owns feature text and step expressions; `page-verification` owns page and assertion mechanics. Follow those skills for their details.
 
-## TypeScript
+## Before editing
 
-| Rule | Reason |
-|---|---|
-| `strict` mode; no `any` (use `unknown` and narrow); avoid `!` unless a comment says why it is safe | Types are the cheapest test |
-| `async`/`await` only; every promise is awaited or returned (no floating promises) | A floating promise is a race the test cannot see |
-| No `waitForTimeout`, `networkidle`, `page.pause()`, `test.only`, `test.skip` without approval | Slow, flaky or silently reduces coverage |
-| No `console.log`; use `test.step` for readable reports. Only `console.warn` is allowed (loader warnings) and only in `src/core` | Logs leak data and add noise |
-| Prefer web-first assertions on locators (`await expect(locator).toHaveText(...)`) | They retry; reading a value first does not |
-| Relative imports with `.js` extensions, ordered node, third-party, local. Import JSON with `with { type: 'json' }` | Matches the ESM / NodeNext compiler configuration |
-| Functions do one thing, usually around 30 lines or fewer. Review pages over about 250 lines for cohesive methods. Extract a shared component only when actual consumers share that UI | Keeps files reviewable without speculative components |
-| Comments explain why, never what; no commented-out code; no TODO without an ID | Code history lives in git |
-| Error messages name the key, file or expectation involved, never a secret value | Debuggable without leaking |
+Trace each approved outcome through its scenario, binding, page action or verification, and data or label key. Inspect the relevant inventory and existing consumers. Reuse an implementation only when its intent and behavior match. Keep expected outcomes and safety guards intact when moving code.
 
-## Naming
+## SOLID decisions
 
-| Thing | Convention | Example |
-|---|---|---|
-| Page class and file | `<Name>Page` | `AccountsPage.ts` |
-| Verification class and file | `<Name>Verifications` | `AccountsVerifications.ts` |
-| Component | `<Name>` | `Header.ts` |
-| Page method | verb for the user intent | `reviewTransfer()` |
-| Verification method | the outcome; text checks take a label key | `showsAccount(maskedNumber)`, `showsExpiry(labelKey)` |
-| Fixture | `<area>Page`, `<area>Verify` | `accountsPage`, `accountsVerify` |
-| Locator JSON file | lowercase, matches the page | `accounts.json` |
-| Locator key | camelCase + type suffix `Btn Input Link Text Msg Row List Select Checkbox Tab Img` | `submitBtn` |
-| Label key | camelCase, area prefix | `sessionExpiredMessage` |
-| Data group, entity, attribute | camelCase, named for the role not the value. **No JSON key ever contains a dot**, space or hyphen. The dot appears only in code and scenarios, as a path into nested data | key `customer` inside object `credentials` is referenced as `credentials.customer`; its attribute is `credentials.customer.customerId` |
-| Registry key | camelCase, endpoint intent | `accountSummary` |
-| Feature file | PascalCase, named for the feature | `AccountSummary.feature` |
-| Scenario title | Exact approved case ID followed by ` - ` and title | `RIB_TRF_001 - Verify user can review an approved transfer` |
-| Tags | Area, suite or execution grouping. Never add a case ID as a tag | `@accounts @smoke @regression @i18n` |
+- **Single responsibility:** Put each behavior in its owner. A step resolves inputs and calls one page or verification method; a page performs actions and exposes locators; a verification asserts outcomes; a component owns UI behavior demonstrated on more than one page; a fixture wires dependencies. Keep data loading, policy checks and report formatting in their focused core or reporter modules. Do not combine actions and assertions to save a file.
+- **Open/closed:** Add a case through existing business methods, data keys, label keys and locators when they fit. Extend the owning module for genuinely new behavior. Avoid case-ID conditionals, duplicated page variants and edits to unrelated modules. Change an existing abstraction when its actual contract must change; do not create speculative extension points.
+- **Liskov substitution:** A new `BasePage` subclass must preserve the base page contract. When extracting or replacing an implementation, preserve public methods, return and failure behavior, action order, waits, mutation guards and existing consumers unless the approved requirement explicitly changes them. Composition is preferable when there is no true subtype relationship.
+- **Interface segregation:** Give a constructor or step only the labels, data, locators, page objects or API waits it actually uses. Prefer narrow imports and types over a broad catch-all dependency. Do not introduce a large interface for unrelated page capabilities.
+- **Dependency inversion:** Keep browser interactions behind page or component methods and assertions behind verification methods. Wire page and verification dependencies in fixtures. Depend on the framework's existing Playwright `Page` and `Locator` types and focused core modules; do not add an interface for a single implementation solely to satisfy SOLID.
 
-## JSON
+Shared code needs demonstrated reuse or a clear invariant. Do not move business-specific behavior into a generic helper, and do not add indirection that makes the owning module harder to find. Keep label keys camelCase with an area prefix and locator keys camelCase with a type suffix such as `Input`, `Btn` or `Row`. Format JSON with two-space indentation and a final newline; preserve existing data grouping. Data and locator discovery rules belong to their owning skills.
 
-2-space indent, trailing newline, no duplicate keys, no comments, no trailing commas. Locale filenames are lowercase (`en-in.json`). No key contains a dot (group related data in nested objects instead). Keep the existing key order; add new keys in a logical group. Never put values you were not given (see data-generator).
+## Review before handoff
 
-## Tests
-
-Independent and parallel-safe: no scenario relies on another, no shared mutable data. One behaviour per scenario. Deterministic data requires approved dedicated accounts or approved synthetic values for anything a test mutates. Record ownership, setup, reset, cleanup and retry behavior. Keep one worker and zero retries until isolation is demonstrated.
-
-## Before you say "done"
-
-1. `npm run check` passes (typecheck, lint and secrets check).
-2. `npm run test:list -- --grep "<case ID> -"` lists selected tests. Compare their IDs and expected example/project counts with approved cases, then run `npm test -- --grep "<case ID> -"` and inspect the results. A classified failure remains failed, and a skipped or blocked case remains unverified.
-3. Search your diff for: `any`, `waitForTimeout`, `console.log`, `.only`, hard-coded selectors in TS, literal test data in steps, plaintext credentials.
-4. Re-read each new file as a reviewer: is anything here not traceable to a requirement, a stored snapshot, or an existing convention?
-5. Do not run `git commit`, `git push` or any other history-changing git command. Write a suggested commit message, format `<type>(<scope>): <summary>` (for example `test(transfers): add RIB_TRF_001 and RIB_TRF_002`), into STATE.md and the final report. The user commits.
-
-Read the owning Gherkin and page skills for third-person steps, one action per step, validated label resolution and module ownership. These rules also apply when a scenario spans Login, Session, Accounts, Beneficiaries, Transfers and Statements. `test.only` is forbidden by runner configuration. Do not bypass that gate.
-
-## RIB rules
-
-Apply [the banking implementation rules](../framework-knowledge/references/banking-rules.md) for bank applicability, policy inputs, authentication, data protection, transaction reconciliation and module ownership.
+Check the changed path from feature to fixture and implementation: one owner per behavior, no duplicate business logic, no case-specific branching in shared code, no unused injected dependencies, and no changed assertion or guard. Run `npm run check`, list and execute selected cases as required by `planner-workflow`, and include existing consumers when shared code changes. Record any refactor as a decision in the run state.

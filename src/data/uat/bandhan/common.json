@@ -1,1 +1,93 @@
-{}
+{
+  "credentials": {
+    "registeredUser": {
+      "userId": "enc:v1:ldireLYP+2FQEdY0LkjMsSmhYy8xyNZyy2XdV2H62MPp77rjRA==",
+      "password": "enc:v1:CG/7rMta52/B6lUI8u/TW3/TQv1MCyOMLcJb8Ho3AgJO/lUBlg==",
+      "customerId": "enc:v1:ldireLYP+2FQEdY0LkjMsSmhYy8xyNZyy2XdV2H62MPp77rjRA==",
+      "dateOfBirth": "04/01/1971",
+      "pan": "enc:v1:vfZGXIQH6yRTdIMGp2uo3tEsvETnVH+/RZyYUK6FxMaQi7M6glY=",
+      "mothersMaidenName": "BRATATI KARMAKAR",
+      "mobile": "enc:v1:CaXcu8Fveg90XbgU8bVvnRl3r2w1MLNoW7aU83qmgAy60rcx16k="
+    },
+    "incorrectPassword": "enc:v1:jx3eWWp6ZC7vNEi8b7aLHo8U35rH1vHhVOzUP9iwIuoaM7JmAKt7"
+  },
+  "boundaryInputs": {
+    "boundarySamples": {
+      "length4": "AAAA",
+      "length5": "AAAAA",
+      "length50": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "length51": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "unlockAccess": {
+    "invalidPanCase": {
+      "customerId": "enc:v1:/lderM5tnkRwece0wXnQOkywAONEepfU8X+MYA0keIaucobilg==",
+      "dateOfBirth": "05/05/1991",
+      "pan": "enc:v1:e4x/gnYIyY6wAH/sObCulyvoLpjKw2Pn0dU84mLnlnEJadF73ok=",
+      "mothersMaidenName": "Soma"
+    },
+    "incorrectPersonalDetails": {
+      "customerId": "enc:v1:ldireLYP+2FQEdY0LkjMsSmhYy8xyNZyy2XdV2H62MPp77rjRA==",
+      "dateOfBirth": "01/01/1993",
+      "pan": "enc:v1:RhHuDDNFvF/qzClBF9ATg5DHganXtpOup0BY46qNpjBjMF6Z76Q=",
+      "mothersMaidenName": "Durga"
+    },
+    "incorrectOtpCase": {
+      "customerId": "enc:v1:gm7rrJJmwO90Xo8qsI9mcg1RmYDwKmM4VanM3X4Pk1kycuZoAg==",
+      "dateOfBirth": "01/01/1999",
+      "pan": "enc:v1:KQqJxRDKeP9bqLyXb6O3AU5/CQAhixHETH/fgy21o2ikoz17Skw=",
+      "mothersMaidenName": "Priyanka"
+    },
+    "alreadyUnlockedUser": {
+      "customerId": "enc:v1:ldireLYP+2FQEdY0LkjMsSmhYy8xyNZyy2XdV2H62MPp77rjRA==",
+      "dateOfBirth": "04/01/1971",
+      "pan": "enc:v1:vfZGXIQH6yRTdIMGp2uo3tEsvETnVH+/RZyYUK6FxMaQi7M6glY=",
+      "mothersMaidenName": "BRATATI KARMAKAR"
+    }
+  },
+  "kcidLookup": {
+    "nonmatchingDetails": {
+      "mobile": "enc:v1:qTfZQPI5V4iiaZkEyQHpbJ8NzMfKkMJ7GJ1DHMuvquUiDLHwHxs=",
+      "dateOfBirth": "enc:v1:hT6ssZc1TbRXsdWNTiMmTAnLprVEzrK+Pra9VAMXD2weCK4xxtw="
+    },
+    "mobileSamples": {
+      "length16": "ABCDEFGHIJKLMNOP",
+      "length17": "ABCDEFGHIJKLMNOPQ",
+      "eighteenthCharacter": "R"
+    }
+  },
+  "fuidInputs": {
+    "unassociatedCardProfile": {
+      "customerId": "enc:v1:ldireLYP+2FQEdY0LkjMsSmhYy8xyNZyy2XdV2H62MPp77rjRA==",
+      "cardNumber": "enc:v1:yKiIY5u6P6VC2fxi4GU/dhpwJuT78vWVCm9vD+B7pm0CD8PfV/Hn/RY2qdo=",
+      "expiryMonth": "12",
+      "expiryYear": "2030",
+      "atmPin": "enc:v1:1CSIaMJB9Uj6v262rhqVDHxne3ibGf/JgDYzrayITxI="
+    },
+    "cardBoundarySamples": {
+      "length16": "enc:v1:A/3BD1wGYVivNSWbjOM5KF7oIgOr4QQfjutM1e5JKKymXwLgGQ2mykVGIq4=",
+      "length17": "enc:v1:gTD38dmG6dIhKd9rRH269omXCKIjuhMox8VKjB9C0+Jae7NksR2buOnTq/2A"
+    },
+    "shortLengthInputs": {
+      "atmValue": "enc:v1:p/zZQ/7Jvb6aD9G80lyx0X2o4bl/btAMibicH4Hp0g=="
+    }
+  },
+  "fpwdInputs": {
+    "cardBoundarySamples": {
+      "length17": "enc:v1:gTD38dmG6dIhKd9rRH269omXCKIjuhMox8VKjB9C0+Jae7NksR2buOnTq/2A"
+    },
+    "shortLengthInputs": {
+      "customerId": "enc:v1:ldireLYP+2FQEdY0LkjMsSmhYy8xyNZyy2XdV2H62MPp77rjRA==",
+      "cardNumber": "enc:v1:A/3BD1wGYVivNSWbjOM5KF7oIgOr4QQfjutM1e5JKKymXwLgGQ2mykVGIq4=",
+      "atmPin": "enc:v1:p/zZQ/7Jvb6aD9G80lyx0X2o4bl/btAMibicH4Hp0g=="
+    }
+  },
+  "debitCardProfile": {
+    "customerId": "enc:v1:PB5dIU0aG9ZDJSHi2sFXOZfeoaYgWWmUnm/JruzB4Uc4EjuY5A==",
+    "cardNumber": "enc:v1:RLLpxxLmUqfnK5iWdauPJRw6CiLOcCKrVnG2HcAO2tO3Q9Vj3KWtb3bIQP8B",
+    "expiryMonth": "05",
+    "expiryYear": "2030",
+    "atmPin": "enc:v1:icg4vPz1B9L+WcEfMhpwwucsbsNKnujSsTy+oT0fhwU=",
+    "cvv": "enc:v1:ziXwH7OJ6RKbmq9grYDY5L0dhiy9OHym0B0YP0/G2g=="
+  }
+}

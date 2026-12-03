@@ -7,13 +7,15 @@ description: Implement page objects, components, verification classes, API wait 
 
 Pages say what the user can do. Verifications say what must be true afterwards. Keeping them apart means a page method can be reused by a scenario that expects the opposite outcome, and a reader sees exactly what each test checks.
 
+Use [coding-standards](../coding-standards/SKILL.md) to review SOLID ownership, dependency scope and compatibility whenever these implementations change.
+
 ## Reuse first
 
 Run `npm run agent:inventory -- pages` before writing. If a method with the same intent exists, reuse it. If a page exists, extend it; do not create `AccountsPage2`. New page files are for genuinely new owning modules. Login owns credentials and challenges, Session owns logout and expiry, Accounts owns balances, Beneficiaries owns payees, Transfers owns transfer actions, and Statements owns statement requests. Keep methods, locators, verification classes and bindings in those owning files even for cross-module features. Create missing owning files. Reuse existing CommonPage helpers where present and applicable.
 
 ## Page objects (`src/pages/<Name>Page.ts`)
 
-- Extend `BasePage`. Bank page constructors receive `(page)`. BasePage receives `(page, selectors)`, with the owning JSON selector map. Inject labels or an ApiInterceptor only into actual consumers. Guard committing actions through the existing runtime mutation switch.
+- Extend `BasePage`. BasePage receives `(page, selectors)`, with the owning JSON selector map. Page constructors receive `page` plus only dependencies they use, such as labels or an ApiInterceptor. Guard committing actions through the existing runtime mutation switch.
 - Use `.js` extensions on local ESM imports and `with { type: 'json' }` on JSON imports. Import locators from `src/locators/<name>.json`. Build locators from verified strings using read-only getters or the constructor. The RIB BasePage resolves required selectors lazily through `element(key)`. No selector strings in TypeScript.
 - For semantic locators, inject labels explicitly into the consuming page and fixture. Use `page.getByRole(role, { name: getLabel(labels, key), exact: true })` with verified role, label key and scope. The starter constructors do not inject labels into every page.
 - Methods are named for user intent (`review`, `lookupName`) and contain actions only. No `expect`.

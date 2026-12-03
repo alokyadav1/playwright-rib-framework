@@ -18,11 +18,12 @@ Feature files are the readable contract; step definitions are thin glue to the p
 
 1. Run `npx --no-install bddgen export` (authoritative list of defined steps) and `npm run agent:inventory -- steps`.
 2. Search `tests/features` for the exact approved case ID at the start of a scenario title (`RIB_TRF_001 - `). Also inspect legacy tags to avoid duplicating an existing case. If the scenario exists, update it; never add a second one.
-3. Search for existing steps with the same intent (same verb and object). Reuse them. If one exists with a different literal, parameterize only when the meaning and all existing consumers remain valid. Search and preserve every consumer, or add a distinct business-intent expression. Do not broaden an existing step in a way that silently changes other scenarios.
+3. Search bindings and features across the suite for the same business intent, including different wording. Reuse the matching expression. Parameterize input differences only when meaning and all existing consumers remain valid. If renaming an expression, update every consuming feature and the affected step maps. Do not broaden a binding in a way that silently changes other scenarios.
 
 ## Scenario rules
 
 - Every newly authored `Scenario` and `Scenario Outline` title starts with the exact approved case ID followed by ` - ` and the case title. Preserve separators and digits, for example `Scenario: RIB_TRF_001 - Verify user can review an approved transfer`.
+- A title or description claims only actions and outcomes that its steps perform and assert. If an approved title conflicts with its approved actions or outcomes, flag the mismatch before implementing the case; do not silently rename it or invent behavior.
 - Never add a case ID as a tag, including `@RIB_TRF_001` or `@TC-RIB_TRF_001`. Tags describe area, suite or execution grouping, such as `@accounts`, `@smoke`, `@regression` and `@i18n`, when approved. Requirement traceability lives in the cases, step map and STATE.md. Preserve unrelated existing features unless the task calls for their migration.
 - **Given** sets state (preconditions), **When** is one user action, **Then** is an observable outcome. `And` / `But` continue the previous keyword. Use one action per `When` or action `And`. Split navigation, data entry and submission when they are separate user intents. Multiple action steps are allowed. Never collapse them merely to have one `When`. Capitalize Given, When, Then and And, and use third-person `The user`.
 - Declarative, present tense, business language: `The user opens the account summary "navigation.accountsPath"` describes business intent. Keep UI mechanics inside the owning page. No selectors, no CSS, no URL paths, no waits.

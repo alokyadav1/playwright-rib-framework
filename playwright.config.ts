@@ -1,15 +1,16 @@
-import 'dotenv/config';
-import { defineConfig, devices } from '@playwright/test';
-import { defineBddConfig } from 'playwright-bdd';
-import { getRuntimeContext, readEnvConfig } from './src/core/runtime.js';
+import "dotenv/config";
+import { defineConfig, devices } from "@playwright/test";
+import { defineBddConfig } from "playwright-bdd";
+import { getRuntimeContext, readEnvConfig } from "./src/core/runtime.js";
 
 const { browserLocale } = getRuntimeContext();
 const { baseURL } = readEnvConfig();
+const isCi = process.env.CI === 'true';
 
 const testDir = defineBddConfig({
-  features: 'tests/features/**/*.feature',
+  features: "tests/features/**/*.feature",
   // the fixtures file must be listed so playwright-bdd can detect the custom `test` instance
-  steps: ['tests/steps/**/*.ts', 'src/fixtures/index.ts'],
+  steps: ["tests/steps/**/*.ts", "src/fixtures/index.ts"],
 });
 
 export default defineConfig({
@@ -17,17 +18,38 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   retries: 0,
-  workers: 1,
-  reporter: [['html', { open: 'never' }], ['junit', { outputFile: 'test-results/junit.xml' }]],
+  workers: isCi ? 1 : 2,
+  timeout: 60_000,
+  reporter: isCi ? [["./src/reporters/CiReporter.ts"]] : [
+    ["html", { open: "never" }],
+    ["./src/reporters/ExcelReporter.ts", {
+      outputFile: "test-results/reports/playwright-results.xlsx",
+    }],
+  ],
   use: {
     baseURL,
-    storageState: process.env.AUTH_STATE || undefined,
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
-    timezoneId: 'Asia/Kolkata',
+    storageState: isCi ? undefined : process.env.AUTH_STATE || undefined,
+    timezoneId: "Asia/Kolkata",
     locale: browserLocale, // same LOCALE value that picks the label file
-    trace: 'off',
-    screenshot: 'off',
-    video: 'off',
+    trace: isCi ? "off" : "retain-on-first-failure",
+    screenshot: isCi ? "off" : "only-on-failure",
+    video: isCi ? "off" : "retain-on-first-failure",
+    permissions: ["geolocation"],
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: "automated",
+      grepInvert: /@manual-otp/,
+      // teardown: "manual-otp",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "manual-otp",
+      grep: /@manual-otp/,
+      workers: 1,
+      use: {
+        ...devices["Desktop Chrome"],
+      },
+    },
+  ],
 });

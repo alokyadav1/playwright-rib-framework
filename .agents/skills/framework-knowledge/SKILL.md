@@ -29,6 +29,7 @@ src/                            everything reusable
   locators/*.json                    one file per page or component
   network/*.apis.json                optional wait registry, created only when needed
   pages/  components/  verifications/  api/  fixtures/  core/
+  reporters/                    ExcelReporter controls the XLSX file; ExcelWorkbook builds its sheets
 tests/                          only what executes
   features/**/*.feature
   steps/*.steps.ts
@@ -37,7 +38,7 @@ tests/                          only what executes
 
 `src/api/` is reserved for optional test-setup clients. `src/network/` is reserved for optional verified browser-request wait registries. The ZIP does not ship a populated registry or a plain API-spec runner. Add these only in an explicitly scoped task with the necessary project configuration.
 
-`core/` contains `runtime.ts` (context, loaders, `Labels` and `BankData` types), `crypto.ts`, `ApiInterceptor.ts`, `tpl.ts`, `data-key.ts` (resolves data groups), `label-key.ts` (`getLabel`, resolves label keys passed from steps). Supporting script methods such as `rupeesToPaise` live in `src/utils/utils.ts`.
+`core/` keeps `runtime.ts` as a compatibility export surface. Context, data, labels, environment settings, mutation permissions and JSON reading have separate owners: `runtime-context.ts`, `bank-data.ts`, `bank-labels.ts`, `environment-config.ts`, `mutation-policy.ts` and `json-file.ts`. Import from the focused module in new code. `crypto.ts`, `ApiInterceptor.ts`, `tpl.ts`, `data-key.ts` and `label-key.ts` provide their named behavior. Supporting methods such as `rupeesToPaise` and the India date helpers live in `src/utils/`.
 
 ## Layers (each talks only to the one below)
 
@@ -62,7 +63,7 @@ feature -> step definitions (thin) -> pages / components / verifications / api c
 | `BASE_URL`, `API_BASE_URL` | from config | optional overrides, mainly CI |
 | `TEST_DATA_ENCRYPTION_KEY` | none | Base64 32-byte key, from `.env` locally or the CI secret store |
 
-The readers in `src/core/runtime.ts` provide the following behavior.
+The focused readers, also exported through `src/core/runtime.ts` for compatibility, provide the following behavior.
 
 - `getRuntimeContext()` resolves normalized context and browser locale.
 - `readBankData({ decrypt: false })` merges common and locale data and returns a copy for the data fixture. `getByKey` decrypts only the selected value. Calling `readBankData()` without this option eagerly decrypts the merged file.
@@ -101,7 +102,7 @@ Use only guaranteed browser-observable requests. Three explicit steps inside a p
 | Generate and run selected cases | `npm test -- --grep "<case ID> -"` |
 | Typecheck, lint and secrets check | `npm run check` |
 | Framework smoke | `npm run test:framework` |
-| Report | `npm run report` |
+| Open HTML report | `npm run report` |
 
 Inventory is a navigation aid. BDD generation validates bindings. Use the native test listing to compare selected case IDs and example/project counts with approved cases. Inspect execution results for skips and failures. The outcome-to-assertion map establishes which requirements each assertion proves.
 
@@ -110,6 +111,8 @@ The runner defaults to one worker, zero retries and `forbidOnly`. Demonstrate ap
 Protected-page discovery uses owner-provisioned `auth/<env>/<bank>/<locale>/<role>.json`. There is no automatic login-state setup project. Check that the required file exists and the session is usable. Confirm authorized identity in the browser without inspecting token values and ask the owner to refresh expired state. Set `AUTH_STATE` to load saved state through the native Playwright storageState option. Leave it unset for login and fresh-session cases.
 
 Approved requirements and cases are tracked deliberately. `auth/`, raw `.playwright-cli/` output, `docs/snapshots/`, `docs/agent-runs/`, generated specs and reports are ignored local state. Keep these paths sanitized and never publish raw evidence automatically. Curated artifacts can be handed over through an explicitly approved review channel.
+
+Each Playwright run keeps the full HTML reporter and also writes the developer-focused `test-results/reports/playwright-results.xlsx`. The workbook contains Summary and Environment plus one Excel-safe sheet named from each discovered `.feature` file, with one final result per logical test. Feature rows contain Case ID, Scenario, optional `Example #n` for Scenario Outline rows, Result and human-readable Duration; project and source paths are omitted. Summary uses a human-readable start date and duration and omits run status. It derives a case ID only from the required `<CASE_ID> - ` title prefix, blocks spreadsheet-formula prefixes, and excludes errors, attempt history, step details, raw attachments, stdout, stderr, traces, screenshots and payloads. Keep the workbook local and apply the bank's evidence handling and retention rules.
 
 The generated BDD output directory (default `.features-gen`) is gitignored. Never edit it.
 

@@ -1,4 +1,4 @@
-import type { Labels } from './runtime.js';
+import type { Labels } from './bank-labels.js';
 
 const PLACEHOLDER = '__REQUIRED__';
 
