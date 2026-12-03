@@ -52,6 +52,13 @@ jobs:
         run: npm run secret:check
       - name: List selected cases
         run: npm run test:list -- --project=automated --no-deps --grep "$TEST_GREP" --reporter=list
+      - name: Check UAT connectivity
+        run: |
+          curl --silent --show-error \
+            --connect-timeout 10 --max-time 30 \
+            --output /dev/null \
+            --write-out 'HTTP=%{http_code} connect=%{time_connect}s TLS=%{time_appconnect}s first-byte=%{time_starttransfer}s\n' \
+            "$BASE_URL"
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - name: Run selected cases
