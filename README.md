@@ -4,7 +4,7 @@ Use an IDE coding assistant to turn an FSD into reviewed cases, Gherkin, step de
 
 For a first-time walkthrough, see the [framework workflow guide](docs/framework-workflow.md). It explains the repository layout, agent checkpoints, generated files, and how to run or repair a case.
 
-GitHub Actions runs automatic framework checks and supports manually selected UAT cases. See [GitHub Actions setup](docs/github-actions.md) for variables, secrets, execution and result handling.
+GitHub Actions supports manually selected UAT cases. See [GitHub Actions setup](docs/github-actions.md) for variables, secrets, execution and result handling.
 
 ## Setup
 

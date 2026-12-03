@@ -40,7 +40,7 @@ The framework separates authoring and execution. The agent uses the specificatio
 | [package.json](../package.json), [package-lock.json](../package-lock.json) | npm commands and dependencies, with the resolved versions used by `npm ci`. |
 | [playwright.config.ts](../playwright.config.ts) | Loads environment settings, configures BDD discovery and fixture entry, and sets Playwright projects, lifecycle, timeouts, and report options. |
 | [tsconfig.json](../tsconfig.json), [eslint.config.mjs](../eslint.config.mjs) | TypeScript settings and lint rules, including checks for assertions in page or step files and fixed waits. |
-| [`.github/workflows/framework-checks.yml`](../.github/workflows/framework-checks.yml), [`.github/workflows/uat-tests.yml`](../.github/workflows/uat-tests.yml) | Automatic framework checks and manually selected UAT execution. See [GitHub Actions setup](github-actions.md). |
+| [`.github/workflows/uat-tests.yml`](../.github/workflows/uat-tests.yml) | Manually selected UAT execution. See [GitHub Actions setup](github-actions.md). |
 | [`scripts/agent/inventory.ts`](../scripts/agent/inventory.ts) | Lists existing bindings, page methods, and key paths so the agent can reuse them. The `pending` view lists placeholder paths. |
 | [`scripts/secrets.ts`](../scripts/secrets.ts), [`src/core/crypto.ts`](../src/core/crypto.ts) | Local key generation, hidden-input encryption, and data checks, backed by the `enc:v1:` encryption and runtime decryption helpers. Agents must never run `secret:decrypt` or print decrypted values. |
 
