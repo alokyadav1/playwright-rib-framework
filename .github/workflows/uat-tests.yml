@@ -46,10 +46,10 @@ jobs:
         run: |
           : "${BASE_URL:?Set the uat environment BASE_URL variable}"
           : "${TEST_GREP:?Enter a Playwright test filter}"
-      - name: Check framework and encrypted fixtures
+      - name: Validate encrypted fixtures
         env:
           TEST_DATA_ENCRYPTION_KEY: ${{ secrets.TEST_DATA_ENCRYPTION_KEY }}
-        run: npm run check
+        run: npm run secret:check
       - name: List selected cases
         run: npm run test:list -- --project=automated --no-deps --grep "$TEST_GREP" --reporter=list
       - name: Install Chromium

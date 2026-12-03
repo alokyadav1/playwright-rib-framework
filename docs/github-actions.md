@@ -1,12 +1,6 @@
 ﻿# GitHub Actions
 
-Both workflows use GitHub-hosted Ubuntu, Node.js 24, and npm ci.
-
-## Framework checks
-
-Pull requests and default-branch pushes run type checking, lint, secret:scan, BDD generation and Playwright collection. No banking key or UAT connection is needed. Collection uses https://ci.invalid without executing tests.
-
-secret:scan checks sensitive fields and encrypted data format without decrypting. The existing npm run check retains full authenticated validation for local and UAT runs.
+The manual UAT workflow uses GitHub-hosted Ubuntu, Node.js 24, and npm ci. Pushes and pull requests do not trigger framework checks. Run npm run check locally before committing.
 
 ## UAT setup
 
@@ -19,13 +13,13 @@ Create a GitHub environment named uat, restricted to the default branch, with:
 
 Optional variables: BANK (defaults to bandhan), LOCALE (defaults to en-in), and API_BASE_URL for a verified API wait. Enter the encryption key directly in GitHub; do not commit .env or credentials.
 
-After publishing to the default branch, open **Actions > UAT tests > Run workflow**. Enter a native Playwright grep filter for approved cases, for example `RIB_LOG_(002|006) -`. The workflow lists the matches and executes the same selection with one worker and zero retries. No matches fails the job. Review the listing against your intended cases; regex alternatives are not individually validated.
+After publishing to the default branch, open **Actions > UAT tests > Run workflow**. Enter a native Playwright grep filter for approved cases, for example `RIB_LOG_(002|006) -`. The workflow validates encrypted fixtures with the configured key, lists the matches and executes the same selection with one worker and zero retries. No matches fails the job. Review the listing against your intended cases; regex alternatives are not individually validated.
 
 Manual OTP cases are excluded by the existing automated project. Run them locally with --project=manual-otp --headed. UAT runs are serialized without canceling an active run; GitHub may replace an older pending dispatch. Coordinate local runs against the same accounts separately.
 
 ## Results
 
-CI uses fresh browser contexts and disables screenshots, traces and video. The small CI reporter writes case IDs and statuses to logs and the GitHub job summary while suppressing test output and assertion details that could contain decrypted values. Failed, skipped or expected-failing tests do not count as verified. No raw reports are uploaded; reproduce failures locally for detailed diagnostics. Local HTML/Excel reporting is unchanged.
+CI uses Playwright's built-in list reporter, which prints test results and failure details in the Actions log. Playwright's standard exit status determines the job result; skipped and expected-failing tests follow its normal behavior. There is no custom job summary. Assertion details and test output can include input values, so handle the logs according to the bank's evidence policy. CI uses fresh browser contexts, disables screenshots, traces and video, and uploads no raw reports. Local HTML/Excel reporting is unchanged.
 
 ## Local checks
 

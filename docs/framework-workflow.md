@@ -40,7 +40,7 @@ The framework separates authoring and execution. The agent uses the specificatio
 | [package.json](../package.json), [package-lock.json](../package-lock.json) | npm commands and dependencies, with the resolved versions used by `npm ci`. |
 | [playwright.config.ts](../playwright.config.ts) | Loads environment settings, configures BDD discovery and fixture entry, and sets Playwright projects, lifecycle, timeouts, and report options. |
 | [tsconfig.json](../tsconfig.json), [eslint.config.mjs](../eslint.config.mjs) | TypeScript settings and lint rules, including checks for assertions in page or step files and fixed waits. |
-| [`.github/workflows/framework-checks.yml`](../.github/workflows/framework-checks.yml), [`.github/workflows/uat-tests.yml`](../.github/workflows/uat-tests.yml) | Automatic framework checks and manually selected UAT execution. See [GitHub Actions setup](github-actions.md). |
+| [`.github/workflows/uat-tests.yml`](../.github/workflows/uat-tests.yml) | Manually selected UAT execution. See [GitHub Actions setup](github-actions.md). |
 | [`scripts/agent/inventory.ts`](../scripts/agent/inventory.ts) | Lists existing bindings, page methods, and key paths so the agent can reuse them. The `pending` view lists placeholder paths. |
 | [`scripts/secrets.ts`](../scripts/secrets.ts), [`src/core/crypto.ts`](../src/core/crypto.ts) | Local key generation, hidden-input encryption, and data checks, backed by the `enc:v1:` encryption and runtime decryption helpers. Agents must never run `secret:decrypt` or print decrypted values. |
 
@@ -167,7 +167,7 @@ Requirements, test-case designs, and implementation changes are reviewable sourc
 | `.playwright-cli/`, `.playwright-cli/heal/` | Local browser scratch output and fresh snapshots for locator comparisons. Keep the original discovery snapshot when healing a locator. |
 | `auth/`, `.env`, `downloads/`, `node_modules/` | Owner-provisioned session state and runtime settings, local downloads when produced, and dependencies installed by `npm ci`. These are ignored by Git. |
 
-Keep raw snapshots, authentication state, network responses, reports, and downloads local. Sanitize retained and shared evidence according to the bank's rules. The Excel reporter omits errors, attempt history, step details, attachment bodies, stdout, stderr, traces, screenshots and request payloads, and protects text cells against formula injection. Treat the workbook as sensitive despite these controls and do not publish it automatically. Existing local settings retain failure artifacts. With `CI=true`, capture is disabled and the dedicated CI reporter publishes only sanitized result metadata.
+Keep raw snapshots, authentication state, network responses, reports, and downloads local. Sanitize retained and shared evidence according to the bank's rules. The Excel reporter omits errors, attempt history, step details, attachment bodies, stdout, stderr, traces, screenshots and request payloads, and protects text cells against formula injection. Treat the workbook as sensitive despite these controls and do not publish it automatically. Existing local settings retain failure artifacts. With `CI=true`, capture is disabled and Playwright's built-in list reporter prints results and failure details in the Actions log. Handle those logs according to the bank's evidence policy.
 
 ## 5. Understand and run a test
 
