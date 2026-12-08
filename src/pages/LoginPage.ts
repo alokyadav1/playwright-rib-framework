@@ -1,9 +1,9 @@
-import type { Locator, Page } from '@playwright/test';
-import { OtpEntry } from '../components/OtpEntry.js';
-import loginLocators from '../locators/login.json' with { type: 'json' };
-import { getLabel } from '../core/label-key.js';
-import type { Labels } from '../core/bank-labels.js';
-import { BasePage } from './BasePage.js';
+import type { Locator, Page } from "@playwright/test";
+import { OtpEntry } from "../components/OtpEntry.js";
+import loginLocators from "../locators/login.json" with { type: "json" };
+import { getLabel } from "../core/label-key.js";
+import type { Labels } from "../core/bank-labels.js";
+import { BasePage } from "./BasePage.js";
 
 export class LoginPage extends BasePage {
   readonly userIdInput: Locator;
@@ -24,59 +24,62 @@ export class LoginPage extends BasePage {
   readonly unlockAccessNavigation: Locator;
   private readonly otpEntry: OtpEntry;
 
-  constructor(page: Page, private readonly labels: Labels) {
+  constructor(
+    page: Page,
+    private readonly labels: Labels,
+  ) {
     super(page, loginLocators);
-    this.userIdInput = page.getByRole('textbox', {
-      name: getLabel(labels, 'loginUserIdField'),
+    this.userIdInput = page.getByRole("textbox", {
+      name: getLabel(labels, "loginUserIdField"),
       exact: true,
     });
-    this.passwordInput = page.getByRole('textbox', {
-      name: getLabel(labels, 'loginPasswordField'),
+    this.passwordInput = page.getByRole("textbox", {
+      name: getLabel(labels, "loginPasswordField"),
       exact: true,
     });
-    this.termsCheckbox = page.getByRole('checkbox', {
-      name: getLabel(labels, 'loginTermsAcceptance'),
+    this.termsCheckbox = page.getByRole("checkbox", {
+      name: getLabel(labels, "loginTermsAcceptance"),
       exact: true,
     });
-    this.proceedBtn = page.getByRole('button', {
-      name: getLabel(labels, 'loginProceedButton'),
+    this.proceedBtn = page.getByRole("button", {
+      name: getLabel(labels, "loginProceedButton"),
       exact: true,
     });
-    this.loginErrorAlert = page.getByRole('alert');
-    this.errorModalImg = this.element('errorModalImg');
-    this.otpHeading = page.getByRole('heading', {
-      name: getLabel(labels, 'loginOtpHeading'),
+    this.loginErrorAlert = page.getByRole("alert");
+    this.errorModalImg = this.element("errorModalImg");
+    this.otpHeading = page.getByRole("heading", {
+      name: getLabel(labels, "loginOtpHeading"),
       exact: true,
     });
     this.challengeMessage = page.getByText(
-      getLabel(labels, 'loginChallengeMessage'),
+      getLabel(labels, "loginChallengeMessage"),
       { exact: true },
     );
     this.otpEntry = new OtpEntry(page, labels);
     this.otpInput = this.otpEntry.input;
     this.otpSubmitBtn = this.otpEntry.submitButton;
-    this.accountCardContainer = this.element('accountCardContainer');
-    this.forgotUserIdLink = page.getByRole('link', {
-      name: getLabel(labels, 'preloginForgotUserIdLink'),
+    this.accountCardContainer = this.element("accountCardContainer").first();
+    this.forgotUserIdLink = page.getByRole("link", {
+      name: getLabel(labels, "preloginForgotUserIdLink"),
       exact: true,
     });
-    this.forgotPasswordLink = page.getByRole('link', {
-      name: getLabel(labels, 'preloginForgotPasswordLink'),
+    this.forgotPasswordLink = page.getByRole("link", {
+      name: getLabel(labels, "preloginForgotPasswordLink"),
       exact: true,
     });
-    this.customerIdLoginOption = page.getByRole('radio', {
-      name: getLabel(labels, 'kcidCustomerIdOption'),
+    this.customerIdLoginOption = page.getByRole("radio", {
+      name: getLabel(labels, "kcidCustomerIdOption"),
       exact: true,
     });
-    this.knowCustomerIdLink = page.getByRole('link', {
-      name: getLabel(labels, 'kcidKnowCustomerIdLink'),
+    this.knowCustomerIdLink = page.getByRole("link", {
+      name: getLabel(labels, "kcidKnowCustomerIdLink"),
       exact: true,
     });
-    this.unlockAccessNavigation = this.element('unlockAccessNavigation');
+    this.unlockAccessNavigation = this.element("unlockAccessNavigation");
   }
 
   async openLoginPage(): Promise<void> {
-    await this.page.goto('/');
+    await this.page.goto("/");
   }
 
   async openUnlockAccessFromPrelogin(): Promise<void> {
@@ -129,6 +132,8 @@ export class LoginPage extends BasePage {
   }
 
   userIdFormatMessage(labelKey: string): Locator {
-    return this.page.getByText(getLabel(this.labels, labelKey), { exact: true });
+    return this.page.getByText(getLabel(this.labels, labelKey), {
+      exact: true,
+    });
   }
 }

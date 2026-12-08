@@ -5,7 +5,7 @@ import { getRuntimeContext, readEnvConfig } from "./src/core/runtime.js";
 
 const { browserLocale } = getRuntimeContext();
 const { baseURL } = readEnvConfig();
-const isCi = process.env.CI === 'true';
+const isCi = process.env.CI === "true";
 
 const testDir = defineBddConfig({
   features: "tests/features/**/*.feature",
@@ -20,12 +20,20 @@ export default defineConfig({
   retries: 0,
   workers: isCi ? 1 : 2,
   timeout: 60_000,
-  reporter: isCi ? [["list"]] : [
-    ["html", { open: "never" }],
-    ["./src/reporters/ExcelReporter.ts", {
-      outputFile: "test-results/reports/playwright-results.xlsx",
-    }],
-  ],
+  expect: {
+    timeout: 10_000,
+  },
+  reporter: isCi
+    ? [["list"]]
+    : [
+        ["html", { open: "never" }],
+        [
+          "./src/reporters/ExcelReporter.ts",
+          {
+            outputFile: "test-results/reports/playwright-results.xlsx",
+          },
+        ],
+      ],
   use: {
     baseURL,
     storageState: isCi ? undefined : process.env.AUTH_STATE || undefined,
@@ -40,7 +48,7 @@ export default defineConfig({
     {
       name: "automated",
       grepInvert: /@manual-otp/,
-      // teardown: "manual-otp",
+      teardown: "manual-otp",
       use: { ...devices["Desktop Chrome"] },
     },
     {

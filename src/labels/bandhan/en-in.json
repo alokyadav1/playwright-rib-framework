@@ -6,7 +6,7 @@
   "loginTermsAcceptanceError": "Please agree to the Terms and Conditions to proceed",
   "loginErrorModalTitle": "Error",
   "loginOkayButton": "Okay",
-  "loginChallengeMessage": "We've just sent an OTP to your registered mobile number",
+  "loginChallengeMessage": "We've just sent an OTP to your registered mobile number and email id",
   "loginOtpHeading": "Login",
   "loginOtpField": "Enter OTP*",
   "loginOtpSubmitButton": "Submit",
