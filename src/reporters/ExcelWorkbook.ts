@@ -84,8 +84,20 @@ function styleSheet(sheet: ExcelJS.Worksheet): void {
   });
 }
 
+export type ExcelWorkbookOptions = {
+  combineFeatureSheets?: boolean;
+};
+
 export class ExcelWorkbookBuilder {
-  constructor(private readonly config: FullConfig, private readonly suite: Suite) {}
+  private readonly combineFeatureSheets: boolean;
+
+  constructor(
+    private readonly config: FullConfig,
+    private readonly suite: Suite,
+    options: ExcelWorkbookOptions = {},
+  ) {
+    this.combineFeatureSheets = options.combineFeatureSheets ?? false;
+  }
 
   build(run: FullResult): ExcelJS.Workbook {
     const workbook = new ExcelJS.Workbook();
@@ -94,7 +106,11 @@ export class ExcelWorkbookBuilder {
     workbook.modified = new Date();
     this.addSummary(workbook, run);
     this.addEnvironment(workbook);
-    this.addFeatureSheets(workbook);
+    if (this.combineFeatureSheets) {
+      this.addCombinedFeatureSheet(workbook);
+    } else {
+      this.addFeatureSheets(workbook);
+    }
     return workbook;
   }
 
@@ -126,9 +142,11 @@ export class ExcelWorkbookBuilder {
     workbook: ExcelJS.Workbook,
     name: string,
     tests: TestCase[],
+    includeFeature = false,
   ): void {
     const sheet = workbook.addWorksheet(name);
     sheet.columns = [
+      ...(includeFeature ? [{ header: "Feature", key: "feature", width: 28 }] : []),
       { header: "Case ID", key: "caseId", width: 20 },
       { header: "Scenario", key: "scenario", width: 48 },
       { header: "Example", key: "example", width: 14 },
@@ -139,6 +157,9 @@ export class ExcelWorkbookBuilder {
       const final = finalResult(test);
       const scenario = scenarioDetails(test);
       sheet.addRow({
+        ...(includeFeature
+          ? { feature: safeCell(featureFileName(test.location.file) || "Feature") }
+          : {}),
         caseId: safeCell(scenario.caseId),
         scenario: safeCell(scenario.scenario),
         example: scenario.example,
@@ -147,6 +168,10 @@ export class ExcelWorkbookBuilder {
       });
     }
     styleSheet(sheet);
+  }
+
+  private addCombinedFeatureSheet(workbook: ExcelJS.Workbook): void {
+    this.addResultSheet(workbook, "Results", this.suite.allTests(), true);
   }
 
   private addFeatureSheets(workbook: ExcelJS.Workbook): void {
@@ -172,7 +197,6 @@ export class ExcelWorkbookBuilder {
       ["BANK", safeCell(process.env.BANK ?? "demo")],
       ["LOCALE", safeCell(process.env.LOCALE ?? "en-in")],
       ["CI", process.env.CI ? "true" : "false"],
-      ["Projects", safeCell(this.config.projects.map((project) => project.name).join(", "))],
       ["Workers", this.config.workers],
       ["Retries", Math.max(...this.config.projects.map((project) => project.retries), 0)],
     ]);

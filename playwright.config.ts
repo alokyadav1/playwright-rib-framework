@@ -31,6 +31,7 @@ export default defineConfig({
           "./src/reporters/ExcelReporter.ts",
           {
             outputFile: "test-results/reports/playwright-results.xlsx",
+            combineFeatureSheets: false,
           },
         ],
       ],
