@@ -22,7 +22,7 @@
   "sessionExpiredMessage": "__REQUIRED__",
   "transferExpectedStatus": "__REQUIRED__",
   "unlockInvalidPanMessage": "Please provide a valid PAN to proceed.",
-  "unlockFetchErrorMessage": "Error in fetching data.",
+  "unlockFetchErrorMessage": "Personal Information provided by you is incorrect. Please enter correct details",
   "unlockAlreadyUnlockedMessage": "User ID is already unlocked",
   "unlockCustomerIdField": "Customer ID*",
   "unlockPanField": "PAN*",

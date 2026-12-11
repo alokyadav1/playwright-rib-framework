@@ -55,6 +55,7 @@ export default defineConfig({
     {
       name: "manual-otp",
       grep: /@manual-otp/,
+      grepInvert: /@blocked/,
       workers: 1,
       use: {
         ...devices["Desktop Chrome"],

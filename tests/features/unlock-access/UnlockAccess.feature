@@ -6,7 +6,7 @@ Feature: Bandhan Bank unlock online banking access
     And The user selects Continue for unlock access
     Then The user sees invalid PAN feedback "unlockInvalidPanMessage" below PAN
 
-  @manual-otp @blocked
+  @manual-otp
   Scenario: RIB_UNL_002 - Incorrect personal details show an error after a correct OTP
     Given The user opens Unlock Access from prelogin
     When The user enters personal details from "unlockAccess.incorrectPersonalDetails"
