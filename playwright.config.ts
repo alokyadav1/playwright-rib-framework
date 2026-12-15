@@ -31,7 +31,7 @@ export default defineConfig({
           "./src/reporters/ExcelReporter.ts",
           {
             outputFile: "test-results/reports/playwright-results.xlsx",
-            combineFeatureSheets: false,
+            combineFeatureSheets: true,
           },
         ],
       ],
@@ -55,7 +55,6 @@ export default defineConfig({
     {
       name: "manual-otp",
       grep: /@manual-otp/,
-      grepInvert: /@blocked/,
       workers: 1,
       use: {
         ...devices["Desktop Chrome"],

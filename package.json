@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "bddgen && playwright test --grep-invert @blocked",
+    "test": "bddgen && playwright test",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -15,7 +15,7 @@
     "secret:check": "node --import tsx scripts/secrets.ts check",
     "secret:scan": "node --import tsx scripts/secrets.ts scan",
     "agent:inventory": "node --import tsx scripts/agent/inventory.ts",
-    "test:list": "bddgen && playwright test --grep-invert @blocked --list"
+    "test:list": "bddgen && playwright test"
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.23",
